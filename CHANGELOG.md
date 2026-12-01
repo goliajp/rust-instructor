@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.1] - 2026-12-02
+
+### Changed
+
+- The optional `tiktoken` dependency (feature `cost-tracking`) now requires
+  5.7 instead of 5.4. Its price table is the same, so cost estimates do not
+  change.
+- `instructors-derive` requires `proc-macro2` 1.0.107 and `quote` 1.0.47, the
+  current releases.
+
 ## [2.1.0] - 2026-11-27
 
 ### Added

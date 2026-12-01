@@ -16,6 +16,6 @@ proc-macro = true
 # the same crates and syn features serde_derive uses, so a crate that already
 # derives Deserialize builds nothing extra
 [dependencies]
-proc-macro2 = { version = "1.0.74", default-features = false, features = ["proc-macro"] }
-quote = { version = "1.0.35", default-features = false, features = ["proc-macro"] }
+proc-macro2 = { version = "1.0.107", default-features = false, features = ["proc-macro"] }
+quote = { version = "1.0.47", default-features = false, features = ["proc-macro"] }
 syn = { version = "3", default-features = false, features = ["clone-impls", "derive", "parsing", "printing", "proc-macro"] }
