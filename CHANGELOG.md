@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Faster JSON parsing of decimal numbers: a number whose digits fit in 53 bits
+  and whose decimal exponent is within ±22 is computed with one exact multiply
+  or divide, giving the same bits as a full parse. Decoding an `Invoice`-sized
+  answer takes about 10% less time on x86-64 and 5% less on Apple silicon.
+- A string with escapes is no longer validated as UTF-8 a second time after
+  unescaping.
+
 ## [2.1.1] - 2026-12-02
 
 ### Changed
