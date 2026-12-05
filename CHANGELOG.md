@@ -17,6 +17,11 @@
   now returns `reqwest::Client::builder()` unchanged. Building aws-lc-rs needs
   a C compiler, and CMake on some targets.
 
+### Fixed
+
+- Streaming responses accept CR, LF, and CRLF line endings and a leading
+  UTF-8 byte order mark, including when they span network reads.
+
 ## [2.1.1] - 2026-12-02
 
 ### Changed
