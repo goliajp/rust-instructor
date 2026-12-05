@@ -42,8 +42,8 @@
 //! ## Features
 //!
 //! - `derive` (default): `#[derive(Schema)]`.
-//! - `reqwest` (default): the reqwest transport, TLS through rustls with the
-//!   ring provider. Without it the crate makes no network calls by itself.
+//! - `reqwest` (default): the reqwest transport, TLS through rustls with
+//!   aws-lc-rs. Without it the crate makes no network calls by itself.
 //! - `cost-tracking` (default): cost estimates from `tiktoken`'s price table.
 //! - `tracing`: spans around each extraction.
 //! - `schemars`: [`Client::extract_schemars`] for types that derive

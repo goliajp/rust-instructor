@@ -10,6 +10,12 @@
   answer takes about 10% less time on x86-64 and 5% less on Apple silicon.
 - A string with escapes is no longer validated as UTF-8 a second time after
   unescaping.
+- The `reqwest` feature uses reqwest's own `rustls` feature, with the
+  aws-lc-rs crypto provider, instead of installing rustls' ring provider
+  as the process default. rustls 0.23.48 deprecated the ring provider because
+  it has no post-quantum key exchange. `ReqwestTransport::client_builder()`
+  now returns `reqwest::Client::builder()` unchanged. Building aws-lc-rs needs
+  a C compiler, and CMake on some targets.
 
 ## [2.1.1] - 2026-12-02
 

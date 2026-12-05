@@ -36,13 +36,9 @@ impl ReqwestTransport {
         Self { http }
     }
 
-    /// A `reqwest::ClientBuilder` with TLS through rustls and the ring
-    /// provider. Build reqwest clients through this (or install a rustls
-    /// crypto provider yourself first): reqwest is enabled without a bundled
-    /// provider and panics when it finds none.
+    /// A `reqwest::ClientBuilder` with TLS through rustls and aws-lc-rs,
+    /// the same as `reqwest::Client::builder()`.
     pub fn client_builder() -> reqwest::ClientBuilder {
-        // a provider the application installed first wins
-        let _ = rustls::crypto::ring::default_provider().install_default();
         reqwest::Client::builder()
     }
 }
