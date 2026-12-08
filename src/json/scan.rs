@@ -118,10 +118,13 @@ impl<'a> Scanner<'a> {
                 scratch.clear();
                 self.i = stop;
                 self.unescape_rest(start, scratch)?;
-                // only whole utf-8 sequences and ascii escapes were copied
-                Ok(Str::Copied(
-                    std::str::from_utf8(scratch).map_err(|_| self.err("invalid unicode"))?,
-                ))
+                debug_assert!(std::str::from_utf8(scratch).is_ok());
+                // SAFETY: runs copied from the input end at ascii bytes (`"`,
+                // `\\` or a control byte), so they are whole utf-8 sequences of
+                // valid input, and escapes are written with `char::encode_utf8`
+                Ok(Str::Copied(unsafe {
+                    std::str::from_utf8_unchecked(scratch)
+                }))
             }
         }
     }

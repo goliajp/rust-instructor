@@ -9,8 +9,9 @@
 #[derive(Default)]
 pub struct SseDecoder {
     buf: Vec<u8>,
-    // bytes of `buf` already known to hold no newline
+    // bytes of `buf` already known to hold no line ending
     scanned: usize,
+    seen_line: bool,
 }
 
 impl SseDecoder {
@@ -19,9 +20,14 @@ impl SseDecoder {
         self.buf.extend_from_slice(bytes);
         let mut start = 0;
         let mut from = self.scanned;
-        while let Some(nl) = self.buf[from..].iter().position(|&b| b == b'\n') {
+        // CRLF may span reads; treating the LF as an empty line has no effect
+        // because only data fields produce payloads.
+        while let Some(nl) = self.buf[from..]
+            .iter()
+            .position(|&b| matches!(b, b'\r' | b'\n'))
+        {
             let end = from + nl;
-            dispatch(&self.buf[start..end], &mut on_data);
+            dispatch(&self.buf[start..end], &mut self.seen_line, &mut on_data);
             start = end + 1;
             from = start;
         }
@@ -34,13 +40,18 @@ impl SseDecoder {
         let rest = std::mem::take(&mut self.buf);
         self.scanned = 0;
         if !rest.is_empty() {
-            dispatch(&rest, &mut on_data);
+            dispatch(&rest, &mut self.seen_line, &mut on_data);
         }
+        self.seen_line = false;
     }
 }
 
-fn dispatch(line: &[u8], on_data: &mut impl FnMut(&str)) {
-    let line = line.strip_suffix(b"\r").unwrap_or(line);
+fn dispatch(line: &[u8], seen_line: &mut bool, on_data: &mut impl FnMut(&str)) {
+    let line = if std::mem::replace(seen_line, true) {
+        line
+    } else {
+        line.strip_prefix(b"\xef\xbb\xbf").unwrap_or(line)
+    };
     let Some(rest) = line.strip_prefix(b"data:") else {
         return;
     };
@@ -81,6 +92,23 @@ mod tests {
         for i in 0..=all.len() {
             assert_eq!(collect(&[&all[..i], &all[i..]]), want, "split at {i}");
         }
+    }
+
+    #[test]
+    fn bom_and_mixed_line_endings_survive_every_network_split() {
+        let all = "\u{feff}data: 一\rdata: 二\r\ndata: 三\ndata: 四".as_bytes();
+        for i in 0..=all.len() {
+            assert_eq!(
+                collect(&[&all[..i], b"", &all[i..]]),
+                ["一", "二", "三", "四"]
+            );
+        }
+    }
+
+    #[test]
+    fn bom_is_removed_only_at_stream_start() {
+        let all = "\n\u{feff}data: ignored\ndata: \u{feff}kept\n".as_bytes();
+        assert_eq!(collect(&[all]), ["\u{feff}kept"]);
     }
 
     #[test]

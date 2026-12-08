@@ -1,6 +1,6 @@
 [package]
 name = "instructors"
-version = "2.1.1"
+version = "2.2.0"
 edition = "2024"
 description = "Typed structured output from LLMs over the OpenAI, Anthropic and Gemini APIs, with validation, retry and streaming partial JSON"
 license = "MIT OR Apache-2.0"
@@ -16,24 +16,23 @@ exclude = ["fuzz", "tests/json_suite"]
 members = ["derive"]
 
 [dependencies]
-instructors-derive = { version = "=2.1.1", path = "derive", optional = true }
+instructors-derive = { version = "=2.2.0", path = "derive", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", optional = true }
-# the reqwest feature: rustls with the ring provider, no system TLS library
-reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls-no-provider"] }
-rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12"] }
+# the reqwest feature: rustls with aws-lc-rs, no system TLS library
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls"] }
 tokio = { version = "1", optional = true, features = ["time"] }
 bytes = { version = "1", optional = true }
 # only `tiktoken::pricing` is used; without default features no vocabulary
 # data is linked
-tiktoken = { version = "5.7", optional = true, default-features = false }
+tiktoken = { version = "5.8", optional = true, default-features = false }
 tracing = { version = "0.1", optional = true }
 schemars = { version = "1", optional = true }
 
 [features]
 default = ["derive", "reqwest", "cost-tracking"]
 derive = ["dep:instructors-derive"]
-reqwest = ["dep:reqwest", "dep:rustls", "dep:tokio", "dep:bytes"]
+reqwest = ["dep:reqwest", "dep:tokio", "dep:bytes"]
 cost-tracking = ["dep:tiktoken"]
 tracing = ["dep:tracing"]
 # PartialValue::to_value
@@ -45,7 +44,7 @@ preserve-order = []
 fuzzing = []
 
 [dev-dependencies]
-instructors-derive = { version = "=2.1.1", path = "derive" }
+instructors-derive = { version = "=2.2.0", path = "derive" }
 # the previous release, for request differential tests
 instructors_1 = { package = "instructors", version = "=1.5.1" }
 serde_json = "1"
