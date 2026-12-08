@@ -2,8 +2,14 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-08
+
 ### Changed
 
+- The optional `tiktoken` dependency (feature `cost-tracking`) now requires
+  5.8 instead of 5.7, which brings in no other crate: 5.8 leaves its
+  vocabulary decoder out of builds without a vocabulary. The price table is
+  the same.
 - Faster JSON parsing of decimal numbers: a number whose digits fit in 53 bits
   and whose decimal exponent is within ±22 is computed with one exact multiply
   or divide, giving the same bits as a full parse. Decoding an `Invoice`-sized
