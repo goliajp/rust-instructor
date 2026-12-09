@@ -22,6 +22,10 @@ serde_json = { version = "1", optional = true }
 # the reqwest feature: rustls with aws-lc-rs, no system TLS library
 reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls"] }
 tokio = { version = "1", optional = true, features = ["time"] }
+# the `torajs` transport: http/1.1 and tls codecs without i/o, and the platform's roots
+torajs-http1 = { version = "0.1", optional = true }
+torajs-tls = { version = "0.1", optional = true, features = ["tls12"] }
+torajs-trust-roots = { version = "0.1", optional = true }
 bytes = { version = "1", optional = true }
 # only `tiktoken::pricing` is used; without default features no vocabulary
 # data is linked
@@ -33,6 +37,7 @@ schemars = { version = "1", optional = true }
 default = ["derive", "reqwest", "cost-tracking"]
 derive = ["dep:instructors-derive"]
 reqwest = ["dep:reqwest", "dep:tokio", "dep:bytes"]
+torajs = ["dep:torajs-http1", "dep:torajs-tls", "dep:torajs-trust-roots", "dep:tokio", "tokio/net", "tokio/io-util"]
 cost-tracking = ["dep:tiktoken"]
 tracing = ["dep:tracing"]
 # PartialValue::to_value

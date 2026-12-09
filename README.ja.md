@@ -269,6 +269,14 @@ impl Transport for MyHttp {
 let client = Client::openai("sk-...").with_transport(MyHttp::new());
 ```
 
+`torajs` feature には、より小さい実装が含まれています（実験的、Unix のみ）。`TorajsTransport` は tokio のソケット上で HTTP/1.1 を扱い、TLS 1.3 と 1.2 に対応し、システムの信頼済みルート証明書を使います。接続は維持して再利用し、ストリーミングのレスポンスは届いた分から渡します。`default-features = false, features = ["derive", "torajs"]` でビルドすると依存ツリーは 20 クレートで、`reqwest` を使う場合は 85 クレートです（x86_64 Linux）。プロキシ、HTTP/2、Windows には対応しておらず、TLS の実装も rustls より新しいため、デフォルトは reqwest のままです。
+
+```rust
+use instructors::transport::TorajsTransport;
+
+let client = Client::openai("sk-...").with_transport(TorajsTransport::new());
+```
+
 非同期を使わない方法もあります。`exchange()` は 1 回の抽出を状態機械として返し、何を送り、どれだけ待つかを教えてくれます。
 
 ```rust

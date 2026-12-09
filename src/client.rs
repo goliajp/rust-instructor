@@ -159,7 +159,7 @@ impl Client {
         self.with(|c| c.fallbacks.push(fallback))
     }
 
-    /// Send requests through `t` instead of the default reqwest transport.
+    /// Send requests through `t` instead of the default transport.
     pub fn with_transport(self, t: impl Transport + 'static) -> Self {
         let t: Arc<dyn Transport> = Arc::new(t);
         self.with(|c| c.transport = Some(t))

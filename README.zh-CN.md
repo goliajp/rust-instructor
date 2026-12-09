@@ -269,6 +269,14 @@ impl Transport for MyHttp {
 let client = Client::openai("sk-...").with_transport(MyHttp::new());
 ```
 
+`torajs` 特性自带一个更小的实现（实验性，仅支持 Unix）：`TorajsTransport` 在 tokio 的 socket 上实现 HTTP/1.1，支持 TLS 1.3 和 1.2，使用系统的受信任根证书，连接会保持并复用，流式响应收到多少就交出多少。用 `default-features = false, features = ["derive", "torajs"]` 构建时，依赖树里有 20 个 crate，换成 `reqwest` 是 85 个（x86_64 Linux）。它不支持代理、HTTP/2 和 Windows，TLS 实现也比 rustls 新，所以默认仍是 reqwest。
+
+```rust
+use instructors::transport::TorajsTransport;
+
+let client = Client::openai("sk-...").with_transport(TorajsTransport::new());
+```
+
 也可以完全不用异步。`exchange()` 把一次提取变成一个状态机，由它告诉你该发什么、该等多久：
 
 ```rust
