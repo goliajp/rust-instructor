@@ -12,6 +12,10 @@ use std::time::Duration;
 pub use self::reqwest::ReqwestTransport;
 #[cfg(feature = "reqwest")]
 pub(crate) use self::reqwest::shared;
+#[cfg(all(feature = "torajs", unix))]
+mod torajs;
+#[cfg(all(feature = "torajs", unix))]
+pub use self::torajs::TorajsTransport;
 use crate::error::TransportError;
 use crate::wire::{Headers, HttpRequest};
 

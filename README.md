@@ -269,6 +269,14 @@ impl Transport for MyHttp {
 let client = Client::openai("sk-...").with_transport(MyHttp::new());
 ```
 
+The `torajs` feature has a smaller one built in (experimental, Unix only): `TorajsTransport` speaks HTTP/1.1 over TLS 1.3 or 1.2 on tokio sockets with the system's trusted roots, keeps connections alive and hands a streamed answer over as it arrives. A build with `default-features = false, features = ["derive", "torajs"]` has 20 crates in its tree where the same with `reqwest` has 85 (x86_64 Linux). It has no proxy support, no HTTP/2 and no Windows support, and its TLS stack is younger than rustls, so reqwest stays the default.
+
+```rust
+use instructors::transport::TorajsTransport;
+
+let client = Client::openai("sk-...").with_transport(TorajsTransport::new());
+```
+
 Or skip async entirely. `exchange()` returns the extraction as a state machine that says what to send and how long to wait:
 
 ```rust

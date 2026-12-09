@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-09
+
+### Added
+
+- Feature `torajs`: `transport::TorajsTransport`, an HTTP/1.1 client on tokio
+  with TLS 1.3 / 1.2 and the system's trusted roots, for Unix; streamed
+  answers arrive as the server sends them. A build on it without `reqwest`
+  and with `derive` has 20 crates in its tree instead of 85. It is experimental: no proxies, no
+  HTTP/2, no Windows. The default transport is unchanged.
+
+### Performance
+
+- Reading a map from a strict answer no longer allocates a list for its
+  first four keys.
+
 ## [2.2.0] - 2026-12-08
 
 ### Changed

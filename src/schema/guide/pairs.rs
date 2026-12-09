@@ -15,13 +15,43 @@ const PAIR: &str = "expected a string key and a value";
 const EXTRA: &str = "an extra field in a key and value pair";
 const MORE: &str = "expected `,` or the end of the container";
 
+/// Keys kept on the stack before a map needs a list for them.
+const INLINE: usize = 4;
+
+/// The keys read so far, to tell a repeated one; the first few without
+/// an allocation.
+#[derive(Default)]
+struct Seen<'de> {
+    head: [Cow<'de, str>; INLINE],
+    n: usize,
+    rest: Vec<Cow<'de, str>>,
+}
+
+impl<'de> Seen<'de> {
+    fn contains(&self, k: &str) -> bool {
+        self.head[..self.n.min(INLINE)].iter().any(|s| s == k) || self.rest.iter().any(|s| s == k)
+    }
+
+    fn push(&mut self, k: Cow<'de, str>) -> &Cow<'de, str> {
+        let i = self.n;
+        self.n += 1;
+        if i < INLINE {
+            self.head[i] = k;
+            &self.head[i]
+        } else {
+            self.rest.push(k);
+            self.rest.last().expect("just pushed")
+        }
+    }
+}
+
 pub(super) struct Pairs<'p, 'b, 'de> {
     cx: Cx<'p>,
     de: &'b mut Json<'de>,
     value: Id,
     n: usize,
     first: bool,
-    keys: Vec<Cow<'de, str>>,
+    keys: Seen<'de>,
     // where the value starts when it came before the key
     early: Option<usize>,
 }
@@ -34,7 +64,7 @@ impl<'p, 'b, 'de> Pairs<'p, 'b, 'de> {
             value,
             n: 0,
             first: true,
-            keys: Vec::new(),
+            keys: Seen::default(),
             early: None,
         }
     }
@@ -126,8 +156,7 @@ impl<'de> MapAccess<'de> for Pairs<'_, '_, 'de> {
             let e = JsonError::at(&format!("a repeated key \"{k}\""), at);
             return Err(e.under(&n));
         }
-        self.keys.push(k);
-        let key = match self.keys.last().expect("just pushed") {
+        let key = match self.keys.push(k) {
             Cow::Borrowed(s) => Key::borrowed(s, at),
             Cow::Owned(s) => Key::copied(s, at),
         };
