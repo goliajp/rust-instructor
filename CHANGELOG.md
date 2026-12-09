@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-09
+
 ### Added
 
 - Feature `torajs`: `transport::TorajsTransport`, an HTTP/1.1 client on tokio
