@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Performance
+
+- Reading a map from a strict answer no longer allocates a list for its
+  first four keys.
+
 ## [2.2.0] - 2026-12-08
 
 ### Changed
