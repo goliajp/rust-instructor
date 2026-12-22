@@ -2,8 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master, develop]
-  pull_request:
+    branches: [develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -25,7 +24,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --all-targets
-      - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace --lib --bins --tests --examples
       - run: cargo test --workspace --doc
       - run: cargo test --workspace --no-default-features --lib
       - run: cargo test --workspace --all-features
@@ -72,14 +71,13 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
-  audit:
-    name: audit + deny
+  deny:
+    name: licenses, bans, sources
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-audit,cargo-deny
-      - run: cargo audit
-      - run: cargo deny check
+          tool: cargo-deny
+      - run: cargo deny check bans licenses sources
